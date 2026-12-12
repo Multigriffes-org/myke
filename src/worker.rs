@@ -56,19 +56,19 @@ pub fn dependencies_worker(
 
         // Make the guard drop after use
         {
-            let mut already_knowned_source_path_hashset = match already_knowned_source_path.lock() {
+            let mut already_knowned_source_path = match already_knowned_source_path.lock() {
                 Ok(already_knowned_source_path_hashset) => already_knowned_source_path_hashset,
                 Err(poisonned_guard) => poisonned_guard.into_inner(),
             };
 
             // Filter the headers of the dependencie
             included_path_list.retain(|depenencie_tuple| {
-                !already_knowned_source_path_hashset.contains(&depenencie_tuple.0)
+                !already_knowned_source_path.contains(&depenencie_tuple.0)
             });
 
             // Add the new ones to the knowed list
             included_path_list.iter().for_each(|depenencie_tuple| {
-                already_knowned_source_path_hashset.insert(depenencie_tuple.0.clone());
+                already_knowned_source_path.insert(depenencie_tuple.0.clone());
             });
         }
 

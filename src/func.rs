@@ -102,7 +102,7 @@ pub fn compute_need_rebuild_path(
     source_file_list: &mut Vec<SourceFile>,
 ) -> (Vec<(SourcePath, Option<ObjectPath>)>, SystemTime) {
     // Get most recent modification
-    let last_modification_of_all: SystemTime = source_file_list
+    let last_modification_of_all = source_file_list
         .par_iter_mut()
         .map(|x| x.update_last_modified())
         .reduce(
