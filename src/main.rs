@@ -3,7 +3,7 @@ use std::{env, path::PathBuf, process::Command};
 
 use myke::{
     file::SourceFile,
-    func::{compile, compute_dependencies, compute_need_rebuild_path, link},
+    func::{compile, compute_dependencies_par, compute_need_rebuild_path, link},
     path::{Path as PathTrait, SourcePath},
 };
 
@@ -84,7 +84,7 @@ fn main() {
 
     main_file.update_object_path(debug_mode);
 
-    let Ok((mut source_file_list, binary_path)) = compute_dependencies(main_file, debug_mode)
+    let Ok((mut source_file_list, binary_path)) = compute_dependencies_par(main_file, debug_mode)
     else {
         error!("Error in dependencies searching, stopping...");
         return;

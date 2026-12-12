@@ -20,10 +20,14 @@ use crate::{
     worker::dependencies_worker,
 };
 
+pub fn compute_dependencies_rec() -> Result<(Vec<SourceFile>, BinaryPath), io::ErrorKind> {
+    todo!()
+}
+
 /// Fonction that spawn the processes working on the dependencie queue
 ///
 /// Each worker will take work from the queue and increaze the task_counter if they encounter a new dependencie
-pub fn compute_dependencies(
+pub fn compute_dependencies_par(
     initial_source_file: SourceFile,
     debug_mode: bool,
 ) -> Result<(Vec<SourceFile>, BinaryPath), io::ErrorKind> {
