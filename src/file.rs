@@ -59,25 +59,23 @@ impl SourceFile {
     }
 
     pub fn update_last_modified(&mut self) -> SystemTime {
-        let mut last_modified_combined;
         // Set last modified for sources
         match self.source_path.path().metadata() {
-            Err(_) => last_modified_combined = SystemTime::now(),
+            Err(_) => self.last_modified_combined = SystemTime::now(),
             Ok(metadata) => match metadata.modified() {
-                Err(_) => last_modified_combined = SystemTime::now(),
-                Ok(time) => last_modified_combined = time,
+                Err(_) => self.last_modified_combined = SystemTime::now(),
+                Ok(time) => self.last_modified_combined = time,
             },
         }
         if let Some(ref header_path) = self.header_path {
             if let Ok(metadata) = header_path.path().metadata() {
                 if let Ok(time) = metadata.modified() {
-                    if time > last_modified_combined {
-                        last_modified_combined = time;
+                    if time > self.last_modified_combined {
+                        self.last_modified_combined = time;
                     }
                 }
             }
         }
-        self.last_modified_combined = last_modified_combined;
 
         // Set last modified for object
         match self.object_path {
