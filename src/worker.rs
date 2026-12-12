@@ -1,3 +1,4 @@
+use log::{error, info};
 use std::{
     collections::HashSet,
     sync::{
@@ -34,7 +35,7 @@ pub fn dependencies_worker(
         // Take a dependencie tuple from the queue and update its dependencies
         let mut included_path_list = match source_file_list.pop() {
             Some(mut source_file) => {
-                println!(
+                info!(
                     "Dependencie found: {:?}",
                     source_file.get_source_path().path()
                 );
@@ -42,7 +43,7 @@ pub fn dependencies_worker(
                 match source_file.update_dependencies(regex_matcher) {
                     Ok(dependencie_tuple) => dependencie_tuple,
                     Err(err) => {
-                        println!("{err}");
+                        info!("{err}");
                         error = true;
                         continue;
                     }
@@ -78,7 +79,7 @@ pub fn dependencies_worker(
                 match SourceFile::try_new(&source_path, &Some(header_path)) {
                     Ok(source_file) => Ok(source_file),
                     Err(err) => {
-                        println!("{err}");
+                        error!("{err}");
                         error = true;
                         Err(err)
                     }

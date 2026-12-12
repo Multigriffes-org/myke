@@ -1,3 +1,4 @@
+use log::{debug, error, info};
 use std::{
     collections::HashSet,
     fs::create_dir_all,
@@ -28,7 +29,7 @@ pub fn compute_dependencies(
 ) -> Result<(Vec<SourceFile>, BinaryPath), io::ErrorKind> {
     let binary_path = BinaryPath::new(match initial_source_file.get_object_path_ref() {
         None => {
-            println!("Can't find binary path");
+            error!("Can't find binary path");
             return Err(ErrorKind::NotFound);
         }
         Some(object_path) => object_path.path().with_extension(""),
@@ -50,8 +51,7 @@ pub fn compute_dependencies(
         Err(_) => 1,
     };
 
-    #[cfg(debug_assertions)]
-    dbg!(num_worker);
+    debug!("{num_worker}");
 
     // Spawn workers
     let mut join_handles = Vec::new();
@@ -78,7 +78,7 @@ pub fn compute_dependencies(
                 general_source_file_list.append(worker_source_file_list);
             }
             Err(err) => {
-                println!("{:?}", err);
+                error!("{:?}", err);
             }
         }
     }
@@ -159,23 +159,23 @@ fn compile_tuple(tuple: &(SourcePath, Option<ObjectPath>), debug_mode: bool) -> 
 
             if let Ok(output) = gcc.output() {
                 if output.status.success() {
-                    println!("Compiling: {:?}", object_path.path());
+                    info!("Compiling: {:?}", object_path.path());
                     let _ = io::stdout().write_all(&output.stdout);
                     let _ = io::stderr().write_all(&output.stderr);
                     return Ok(());
                 } else {
-                    println!("Failed compiling: {:?}", object_path.path());
+                    error!("Failed compiling: {:?}", object_path.path());
                     let _ = io::stdout().write_all(&output.stdout);
                     let _ = io::stderr().write_all(&output.stderr);
                     return Err(());
                 }
             } else {
-                println!("Failed compiling: {:?}", object_path.path());
+                error!("Failed compiling: {:?}", object_path.path());
                 return Err(());
             }
         }
         (source_path, None) => {
-            println!("No object path for {:?}", source_path.path());
+            error!("No object path for {:?}", source_path.path());
             return Err(());
         }
     }
@@ -193,17 +193,17 @@ pub fn link(source_file_list: &Vec<SourceFile>, binary_path: &BinaryPath) -> i32
                 gcc.arg(object_path.path());
             }
             None => {
-                println!("No object for {:?}", source_file.get_source_path().path());
+                error!("No object for {:?}", source_file.get_source_path().path());
                 continue;
             }
         }
     }
     gcc.arg("-o").arg(binary_path.path());
 
-    println!("Linking : {:?}", binary_path.path());
+    info!("Linking : {:?}", binary_path.path());
     match gcc.status() {
         Err(err) => {
-            eprintln!("{err}");
+            error!("{err}");
             1
         }
         Ok(exit_status) => match exit_status.code() {

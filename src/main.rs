@@ -1,3 +1,4 @@
+use log::{error, info};
 use std::{env, path::PathBuf, process::Command};
 
 use myke::{
@@ -5,6 +6,7 @@ use myke::{
     func::{compile, compute_dependencies, compute_need_rebuild_path, link},
     path::{Path as PathTrait, SourcePath},
 };
+
 fn print_help() {
     println!("Usage: myke (build|run) [Option] <File>");
     println!("Option:");
@@ -14,6 +16,7 @@ fn print_help() {
 }
 
 fn main() {
+    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
     //____________Argument parsing_____________
     let args: Vec<String> = env::args().collect();
     if args.len() < 3 {
@@ -70,12 +73,12 @@ fn main() {
 
     //_________________________________________
     let Ok(input_path) = PathBuf::from(&args[path_index].trim_matches('"')).canonicalize() else {
-        println!("Can't find initial path, stopping...");
+        error!("Can't find initial path, stopping...");
         return;
     };
 
     let Ok(mut main_file) = SourceFile::try_new(&SourcePath::from(input_path), &None) else {
-        println!("Can't find initial path, stopping...");
+        error!("Can't find initial path, stopping...");
         return;
     };
 
@@ -83,7 +86,7 @@ fn main() {
 
     let Ok((mut source_file_list, binary_path)) = compute_dependencies(main_file, debug_mode)
     else {
-        println!("Error in dependencies searching, stopping...");
+        error!("Error in dependencies searching, stopping...");
         return;
     };
 
@@ -91,14 +94,14 @@ fn main() {
         compute_need_rebuild_path(&mut source_file_list);
 
     if compile(need_build_tuple_list, debug_mode).is_err() {
-        println!("Error in compilation process, stopping...");
+        error!("Error in compilation process, stopping...");
         return;
     }
 
     let link_exit_code = match binary_path.path().metadata() {
         Ok(metadata) => match metadata.modified() {
             Ok(binary_last_modified) if binary_last_modified >= all_last_modified => {
-                println!("No need to link again");
+                info!("No need to link again");
                 0
             }
             _ => link(&source_file_list, &binary_path),
@@ -111,7 +114,7 @@ fn main() {
         run_command.args(&args[path_index + 1..]);
         match run_command.status() {
             Err(err) => {
-                println!("Can't launch program: {err}");
+                error!("Can't launch program: {err}");
                 return;
             }
             _ => {}

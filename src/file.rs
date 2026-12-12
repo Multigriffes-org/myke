@@ -1,3 +1,4 @@
+use log::{debug, error, warn};
 use regex::Regex;
 use std::{
     ffi::{OsStr, OsString},
@@ -109,14 +110,12 @@ impl SourceFile {
         // Check every lines against a regex that catches the path of .h/.hpp
         for line in file_content.lines() {
             if let Some(captures) = regex_matcher.captures(line) {
-                #[cfg(debug_assertions)]
-                dbg!(&captures.get(0).unwrap());
+                debug!("{:?}", &captures.get(0).unwrap());
 
                 if let Some(captured_match) = captures.get(1) {
                     let mut captured_path = PathBuf::from(&captured_match.as_str());
 
-                    #[cfg(debug_assertions)]
-                    dbg!(&captured_path);
+                    debug!("{:?}", &captured_path);
 
                     // If not absolute make and absolute path from the path of the .c/.cpp
                     if !captured_path.is_absolute() {
@@ -127,8 +126,8 @@ impl SourceFile {
                     }
 
                     let Ok(captured_path) = captured_path.canonicalize() else {
-                        println!(
-                            "Header file note found, ignored : {:?}\nDependencie of : {:?}",
+                        warn!(
+                            "Header file note found, ignored : {:?}\tDependencie of : {:?}",
                             captured_path,
                             self.source_path.path()
                         );
@@ -149,8 +148,8 @@ impl SourceFile {
                             }
                         }
                         None | Some(_) => {
-                            println!(
-                                "No valide extension: {:?}\nDependencie of: {:?}",
+                            error!(
+                                "No valide extension: {:?}\tDependencie of: {:?}",
                                 captured_path,
                                 self.source_path.path()
                             );
@@ -158,8 +157,8 @@ impl SourceFile {
                         }
                     };
                     if !source_path.path().exists() {
-                        println!(
-                            "Source file note found, ignored : {:?}\nDependencie of : {:?}",
+                        error!(
+                            "Source file note found, ignored : {:?}\tDependencie of : {:?}",
                             source_path.path(),
                             self.source_path.path()
                         );
@@ -201,7 +200,7 @@ impl SourceFile {
         match header_path_option {
             Some(header_path) => {
                 if !header_path.path().exists() {
-                    println!("Header file doesn't exists: {:?}", header_path.path());
+                    error!("Header file doesn't exists: {:?}", header_path.path());
                     return Err(ErrorKind::NotFound);
                 };
             }
@@ -209,7 +208,7 @@ impl SourceFile {
         }
 
         if !source_path.path().exists() {
-            println!("Source file doesn't exists: {:?}", source_path.path());
+            error!("Source file doesn't exists: {:?}", source_path.path());
             return Err(ErrorKind::NotFound);
         };
 
