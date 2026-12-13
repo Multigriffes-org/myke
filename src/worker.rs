@@ -37,7 +37,7 @@ pub fn dependencies_worker(
             Some(mut source_file) => {
                 info!(
                     "Dependencie found: {:?}",
-                    source_file.get_source_path().path()
+                    source_file.get_source_path_ref().path()
                 );
 
                 match source_file.update_dependencies(regex_matcher) {
@@ -76,7 +76,7 @@ pub fn dependencies_worker(
         let included_source_file_list: Vec<SourceFile> = included_path_list
             .into_iter()
             .flat_map(|(source_path, header_path)| {
-                match SourceFile::try_new(&source_path, &Some(header_path)) {
+                match SourceFile::new(&source_path, &Some(header_path)) {
                     Ok(source_file) => Ok(source_file),
                     Err(err) => {
                         error!("{err}");

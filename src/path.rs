@@ -10,14 +10,14 @@ pub struct ObjectPath(PathBuf);
 pub struct BinaryPath(PathBuf);
 
 pub trait Path {
-    fn new(path: PathBuf) -> Self;
+    fn new<T: Into<PathBuf>>(path: T) -> Self;
     fn path(&self) -> &PathBuf;
     fn path_mut(&mut self) -> &mut PathBuf;
 }
 
 impl Path for ObjectPath {
-    fn new(path: PathBuf) -> Self {
-        Self { 0: path }
+    fn new<T: Into<PathBuf>>(path: T) -> Self {
+        Self { 0: path.into() }
     }
     fn path(&self) -> &PathBuf {
         &self.0
@@ -27,8 +27,8 @@ impl Path for ObjectPath {
     }
 }
 impl Path for HeaderPath {
-    fn new(path: PathBuf) -> Self {
-        Self { 0: path }
+    fn new<T: Into<PathBuf>>(path: T) -> Self {
+        Self { 0: path.into() }
     }
     fn path(&self) -> &PathBuf {
         &self.0
@@ -38,8 +38,8 @@ impl Path for HeaderPath {
     }
 }
 impl Path for BinaryPath {
-    fn new(path: PathBuf) -> Self {
-        Self { 0: path }
+    fn new<T: Into<PathBuf>>(path: T) -> Self {
+        Self { 0: path.into() }
     }
     fn path(&self) -> &PathBuf {
         &self.0
@@ -49,8 +49,8 @@ impl Path for BinaryPath {
     }
 }
 impl Path for SourcePath {
-    fn new(path: PathBuf) -> Self {
-        Self { 0: path }
+    fn new<T: Into<PathBuf>>(path: T) -> Self {
+        Self { 0: path.into() }
     }
     fn path(&self) -> &PathBuf {
         &self.0

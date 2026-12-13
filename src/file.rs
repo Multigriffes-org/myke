@@ -24,7 +24,7 @@ pub struct SourceFile {
 }
 
 impl SourceFile {
-    fn new(
+    unsafe fn new_unckecked(
         file_name: OsString,
         file_stem: OsString,
         source_path: SourcePath,
@@ -187,13 +187,14 @@ impl SourceFile {
     pub fn get_object_path_ref(&self) -> &Option<ObjectPath> {
         &self.object_path
     }
+    pub fn get_source_path_ref(&self) -> &SourcePath {
+        &self.source_path
+    }
     pub fn get_source_path(&self) -> SourcePath {
         self.source_path.clone()
     }
-}
 
-impl SourceFile {
-    pub fn try_new(
+    pub fn new(
         source_path: &SourcePath,
         header_path_option: &Option<HeaderPath>,
     ) -> Result<Self, io::ErrorKind> {
@@ -221,11 +222,13 @@ impl SourceFile {
             Some(stem) => stem.to_owned(),
         };
 
-        Ok(SourceFile::new(
-            file_name,
-            file_stem,
-            source_path.clone(),
-            header_path_option.clone(),
-        ))
+        Ok(unsafe {
+            SourceFile::new_unckecked(
+                file_name,
+                file_stem,
+                source_path.clone(),
+                header_path_option.clone(),
+            )
+        })
     }
 }

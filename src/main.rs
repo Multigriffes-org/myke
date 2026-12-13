@@ -77,7 +77,7 @@ fn main() {
         return;
     };
 
-    let Ok(mut main_file) = SourceFile::try_new(&SourcePath::from(input_path), &None) else {
+    let Ok(mut main_file) = SourceFile::new(&SourcePath::from(input_path), &None) else {
         error!("Can't find initial path, stopping...");
         return;
     };

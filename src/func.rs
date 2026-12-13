@@ -197,7 +197,10 @@ pub fn link(source_file_list: &Vec<SourceFile>, binary_path: &BinaryPath) -> i32
                 gcc.arg(object_path.path());
             }
             None => {
-                error!("No object for {:?}", source_file.get_source_path().path());
+                error!(
+                    "No object for {:?}",
+                    source_file.get_source_path_ref().path()
+                );
                 continue;
             }
         }
